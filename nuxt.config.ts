@@ -9,6 +9,14 @@ export default defineNuxtConfig({
     compatibilityVersion: 4,
   },
 
+  app: {
+    head: {
+      // A document-level script, not a Nuxt plugin: a client plugin here registered correctly and never
+      // executed. The beacon's absence is silent, so it goes where it cannot fail to load.
+      script: [{ src: '/beacon.js', defer: true }],
+    },
+  },
+
   components: {
     dirs: [
       { path: '~/components/atoms', pathPrefix: false },
