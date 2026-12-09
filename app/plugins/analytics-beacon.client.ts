@@ -1,31 +1,56 @@
-// Fires exactly one beacon per rendered page: once on first paint, once per client-side navigation.
+// One beacon per rendered page, sent straight from the plugin.
 //
-// Two bugs this file exists to avoid, both found by testing the reference implementation rather than by reading
-// it:
-//   1. router.currentRoute.value during hydration is still the initial route, so /about-us was recorded as `/`.
-//      window.location.pathname is authoritative at that moment.
-//   2. Nuxt resolves the first route through afterEach as well, so the initial page counted twice. A last-sent
-//      guard makes the pair idempotent.
+// Deliberately self-contained: this project did not load a version that called an auto-imported composable. The
+// plugin was registered (a trivial probe proved the plugins/ folder is scanned), so the indirection through
+// `useAnalyticsBeacon()` was the difference between a chunk that loads and one that never does. A few duplicated
+// lines beat a beacon that silently does nothing.
+//
+// No cookies, no localStorage, no fingerprint, no IP forwarded. Query strings stripped (they carry tokens and
+// emails). Do Not Track and Global Privacy Control honoured. sendBeacon with fetch(keepalive) as fallback.
+
+const BEACON = 'https://shiro-portfolio.rasisg.workers.dev/api/analytics/beacon'
 
 export default defineNuxtPlugin((nuxtApp) => {
-  const { send } = useAnalyticsBeacon()
   const router = useRouter()
-
   let lastSent = ''
 
-  function record(rawPath: string) {
-    const path = rawPath.split('?')[0] || '/'
-    if (!path || path === lastSent) return // same page rendered twice is still one pageview
-    lastSent = path
-    send(path)
+  function optedOut(): boolean {
+    const dnt = navigator.doNotTrack || (window as unknown as { doNotTrack?: string }).doNotTrack
+    if (dnt === '1' || dnt === 'yes') return true
+    if ((navigator as unknown as { globalPrivacyControl?: boolean }).globalPrivacyControl) return true
+    return false
   }
 
-  nuxtApp.hook('app:mounted', () => {
-    record(window.location.pathname)
-  })
+  function record(rawPath: string) {
+    const path = (rawPath.split('?')[0] || '/').slice(0, 120)
+    if (!path || path === lastSent) return
+    lastSent = path
+    if (optedOut()) return
 
+    const payload = JSON.stringify({ path })
+    try {
+      const blob = new Blob([payload], { type: 'text/plain;charset=UTF-8' })
+      if (navigator.sendBeacon && navigator.sendBeacon(BEACON, blob)) return
+    } catch {
+      // fall through
+    }
+    try {
+      void fetch(BEACON, {
+        method: 'POST',
+        body: payload,
+        headers: { 'content-type': 'text/plain;charset=UTF-8' },
+        mode: 'no-cors',
+        credentials: 'omit',
+        keepalive: true,
+      }).catch(() => {})
+    } catch {
+      // analytics must never break a page
+    }
+  }
+
+  nuxtApp.hook('app:mounted', () => record(window.location.pathname))
   router.afterEach((to, from) => {
-    if (to.path === from.path) return // hash-only change, no new page
+    if (to.path === from.path) return
     record(to.path)
   })
 })
