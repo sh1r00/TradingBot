@@ -4,7 +4,7 @@ A Nuxt 4 statically-generated PWA that curates legitimate, vetted money-making r
 translated into English, Español, and አማርኛ — and surfaces a **real** live market-movers feed
 from CoinGecko. No fabricated activity, no invented earnings claims.
 
-**Live:** [trading-bot-sh1r00-332.netlify.app](https://trading-bot-sh1r00-332.netlify.app)
+**Live:** [trading-bot-sh1r00-332.netlify.app](https://trading-bot-dxt.pages.dev)
 **GitHub:** [sh1r00/TradingBot](https://github.com/sh1r00/TradingBot)
 
 [![shiro](https://img.shields.io/badge/shiro-where_style_meets_function-6C5CE7)](https://shiro-portfolio-sh1r00.netlify.app)
