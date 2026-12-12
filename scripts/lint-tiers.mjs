@@ -10,6 +10,10 @@
  * All components must have correct tier prefix (A/M/O)
  */
 
+// `basename()` was used below without ever being imported — the prefix check would throw ReferenceError the
+// first time it saw a component. Found by the first run of the eslint gate (2026-12-12).
+import { basename } from 'node:path'
+
 import fs from 'fs'
 import path from 'path'
 import { fileURLToPath } from 'url'

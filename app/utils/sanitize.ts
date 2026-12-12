@@ -65,6 +65,7 @@ export function sanitizeUrl(url: string): string | null {
   if (trimmed.startsWith('//')) return null
 
   // Reject dangerous protocols (case-insensitive, handle whitespace/encoding tricks)
+  // eslint-disable-next-line no-control-regex -- stripping C0 control characters is the point here
   const normalized = trimmed.toLowerCase().replace(/[\s\x00-\x1f]/g, '')
   if (
     normalized.startsWith('javascript:') ||
@@ -106,7 +107,7 @@ export function encodeForHtml(input: string): string {
   if (!input) return ''
 
   // First, decode any existing entities to avoid double-encoding
-  let decoded = input
+  const decoded = input
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
     .replace(/&gt;/g, '>')
