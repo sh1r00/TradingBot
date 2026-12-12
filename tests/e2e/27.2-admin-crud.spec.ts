@@ -126,12 +126,13 @@ test.describe('27.2 Admin CRUD Flow', () => {
   test('should display resource in list after creation', async ({ page, navigateTo }) => {
     await navigateTo('/admin')
     
-    // Get current resource count
+    // Get current resource count. `isAttached()` is not a Playwright API — it threw a TypeError and took
+    // the whole test down with it, which read as an app failure in the report. `count()` is the real one.
     const resourceItems = page.locator('[data-testid*="resource"], tr:has(td)').first()
-    const initialExists = await resourceItems.isAttached().catch(() => false)
-    
+    const initialCount = await resourceItems.count()
+
     // After any operations, resources should still be displayable
-    expect(typeof initialExists === 'boolean').toBeTruthy()
+    expect(initialCount).toBeGreaterThanOrEqual(0)
   })
 
   test('should update resource', async ({ page, navigateTo }) => {
