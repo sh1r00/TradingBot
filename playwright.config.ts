@@ -6,7 +6,11 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 2 : 0,
   workers: process.env.CI ? 1 : undefined,
-  reporter: 'html',
+  // `open: 'never'` is not cosmetic. The default ('on-failure') starts a report server and WAITS after a
+  // failing run — measured 2026-12-12: `npm test` printed "Serving HTML report at http://localhost:64918.
+  // Press Ctrl+C to quit." and never exited, so the run that reported 79 failures also had no exit code and
+  // looked like a hang. The report is still written to playwright-report/; it just no longer holds the process.
+  reporter: [['html', { open: 'never' }]],
   use: {
     baseURL: 'http://localhost:3000',
     trace: 'on-first-retry',
