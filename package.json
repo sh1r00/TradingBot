@@ -27,9 +27,10 @@
     "lint:tiers": "node scripts/check-atomic-tiers.mjs",
     "format": "prettier --write .",
     "test:unit": "vitest run",
-    "test:e2e": "playwright test",
+    "test:e2e": "node scripts/pw.mjs test",
     "test:coverage": "vitest run --coverage",
-    "test": "vitest run && playwright test"
+    "test": "vitest run && node scripts/pw.mjs test",
+    "pw:install": "node scripts/pw.mjs install"
   },
   "dependencies": {
     "@material/material-color-utilities": "0.3.0",
