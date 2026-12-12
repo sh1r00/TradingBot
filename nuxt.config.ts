@@ -75,22 +75,28 @@ export default defineNuxtConfig({
   i18n: {
     strategy: 'prefix_except_default',
     defaultLocale: 'en',
+    // `language`, not `iso`: @nuxtjs/i18n v10 renamed the BCP-47 field, and `iso` is a deprecated alias.
+    // The values are deliberately BARE codes. `useLocaleHead({ addSeoAttributes: true })` copies this
+    // field into `<html lang>` and into every `hreflang` alternate, so `en-US` here produced
+    // `lang="en-US"` and hreflang="en-US" while the locale keys — and every spec, link and sitemap entry
+    // — are `en`/`es`/`am`. Two vocabularies for one concept is how the e2e suite ended up asserting a
+    // contract nobody had agreed to. Decided 2026-12-12: the app emits the bare codes.
     locales: [
       {
         code: 'en',
-        iso: 'en-US',
+        language: 'en',
         name: 'English',
         file: 'en.json',
       },
       {
         code: 'es',
-        iso: 'es-ES',
+        language: 'es',
         name: 'Español',
         file: 'es.json',
       },
       {
         code: 'am',
-        iso: 'am-ET',
+        language: 'am',
         name: 'አማርኛ',
         file: 'am.json',
       },
