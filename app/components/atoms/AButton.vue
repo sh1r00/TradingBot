@@ -14,7 +14,7 @@
     :aria-disabled="disabled || undefined"
     :aria-label="ariaLabel || undefined"
     :aria-busy="loading || undefined"
-    @click="$emit('click', $event)"
+    @click="emit('click', $event)"
   >
     <slot name="icon-left" />
     <slot />
@@ -42,9 +42,9 @@ const props = withDefaults(defineProps<AButtonProps>(), {
   type: 'button',
 })
 
-defineEmits<{
-  click: [event: MouseEvent]
-}>()
+// `click` is declared so a parent's `@click` is a component event, not a native listener inherited onto
+// this root <button>. Keep it declared: without it the handler fires twice per click.
+const emit = defineEmits<{ click: [event: MouseEvent] }>()
 
 const variantClasses = computed(() => {
   const sizeClasses = {

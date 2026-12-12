@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { useI18n } from 'vue-i18n'
-
-const { locale, locales, setLocale, t } = useI18n()
+// No `import { useI18n } from 'vue-i18n'` here on purpose: its `setLocale` changes strings but not the URL,
+// which is why the footer switcher used to translate the page while leaving the locale prefix untouched.
+const { locale, locales, t } = useI18n()
 const localePath = useLocalePath()
+const switchLocalePath = useSwitchLocalePath()
 
 const currentYear = new Date().getFullYear()
 
@@ -20,7 +21,9 @@ const currentLocaleCode = computed(() => locale.value)
 
 // Handle locale change
 async function handleLocaleChange(code: string) {
-  await setLocale(code)
+  // Navigate, not `setLocale`: the locale lives in the URL (prefix_except_default), so switching must move
+  // the route or the prefix and the messages disagree.
+  await navigateTo(switchLocalePath(code))
 }
 </script>
 

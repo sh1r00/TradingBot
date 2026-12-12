@@ -103,6 +103,12 @@ export default defineNuxtConfig({
     ],
     lazy: true,
     baseUrl: BASE_URL,
+    // Decision A (2026-12-12): the URL is the only source of truth for locale. The module's default is
+    // browser-language detection with a cookie (`i18n_redirected`) and a redirect on `/`, which meant the
+    // same page answered in a different language depending on the visitor's browser — and made "what does
+    // `/` render" untestable without first seeding a cookie. The portfolio's AGENTS.md already requires
+    // `false`; this brings TradingBot onto the same rule.
+    detectBrowserLanguage: false,
   },
 
   pwa: {

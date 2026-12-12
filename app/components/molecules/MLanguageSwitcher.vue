@@ -3,6 +3,7 @@
     <AButton
       variant="text"
       size="sm"
+      data-testid="language-switcher"
       :aria-expanded="isOpen"
       aria-haspopup="listbox"
       :aria-label="`Change language. Current: ${currentLocale}`"
@@ -27,6 +28,7 @@
       >
         <button
           type="button"
+          :data-testid="`language-option-${locale.code}`"
           :class="[
             'w-full text-left px-4 py-2 min-h-11',
             'text-sm font-medium',

@@ -1,12 +1,16 @@
 <script setup lang="ts">
 import { useDarkModeStore } from '~/stores/darkMode'
 import { useAuthStore } from '~/stores/auth'
-import { useI18n } from 'vue-i18n'
+// Deliberately NOT `import { useI18n } from 'vue-i18n'`. That composable's `setLocale` swaps messages only
+// and never touches the URL, so the switcher translated the page while the route — and with it the locale
+// prefix — stayed exactly where it was (measured: click Spanish, URL still `/`). Locale is a property of the
+// URL here (strategy: prefix_except_default), so switching a locale is a navigation.
 
 const darkMode = useDarkModeStore()
 const auth = useAuthStore()
-const { locale, locales, setLocale, t } = useI18n()
+const { locale, locales, t } = useI18n()
 const localePath = useLocalePath()
+const switchLocalePath = useSwitchLocalePath()
 
 const isMenuOpen = ref(false)
 const isScrolled = ref(false)
@@ -42,8 +46,10 @@ function closeMenu() {
 }
 
 async function switchLocale(code: string) {
-  await setLocale(code as 'en' | 'es' | 'am')
   closeMenu()
+  // Navigate, don't just `setLocale`: with a prefix strategy the URL is the locale, so a message-only
+  // switch leaves the page's route (and its prefix) behind.
+  await navigateTo(switchLocalePath(code as 'en' | 'es' | 'am'))
 }
 
 const emit = defineEmits<{
