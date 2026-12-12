@@ -46,7 +46,6 @@ function parseAcceptedOverrides() {
       // Handle underscore-wrapped values like | _playwright_ | _GHSA-7mvr-c777-76hp_ |
       const match = cleanLine.match(/\|\s*_?([^|_]+)_?\s*\|\s*_?([^|_]+)_?\s*\|\s*_?([^|_]+)_?\s*\|\s*_?([^|_]+)_?\s*\|\s*_?([^|_]+)_?\s*\|/)
       if (match) {
-        const pkg = match[1].trim()
         const id = match[2].trim()
         // Skip header rows and rows where ID is empty
         if (id && !id.toLowerCase().includes('vulnerability') && id !== '---') {
@@ -66,7 +65,6 @@ function main() {
   console.log('🔍 Running npm audit...\n')
 
   let auditOutput
-  let auditExitCode = 0
 
   try {
     auditOutput = execSync('npm audit --json', {
@@ -78,7 +76,6 @@ function main() {
     // npm audit exits non-zero when vulnerabilities are found — that's expected
     if (err.stdout) {
       auditOutput = err.stdout
-      auditExitCode = err.status || 1
     } else {
       // Network error or npm not available
       console.error('❌ npm audit failed to run (network error or npm unavailable)')

@@ -16,9 +16,6 @@ import { join } from 'path'
 const ROOT = new URL('..', import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')
 const ICONS_DIR = join(ROOT, 'public', 'icons')
 
-// M3 primary color
-const PRIMARY = '#6750A4'
-const ON_PRIMARY = '#FFFFFF'
 
 // Ensure icons directory exists
 if (!existsSync(ICONS_DIR)) {

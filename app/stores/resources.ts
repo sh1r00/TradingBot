@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
+import { ref } from 'vue'
 
 const STORAGE_KEY = 'resource-links'
 
@@ -179,7 +179,7 @@ export const useResourcesStore = defineStore('resources', () => {
       }
       persist()
       updateCategories()
-    } catch (e) {
+    } catch {
       error.value = 'Failed to load resources'
       links.value = []
     } finally {

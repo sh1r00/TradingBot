@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useI18n } from 'vue-i18n'
 
 interface LeadCaptureProps {
   title?: string
@@ -8,7 +7,7 @@ interface LeadCaptureProps {
   ctaText?: string
 }
 
-const props = withDefaults(defineProps<LeadCaptureProps>(), {
+withDefaults(defineProps<LeadCaptureProps>(), {
   title: 'Get Your Free Toolkit',
   description: 'Subscribe to receive exclusive money-making resources',
   ctaText: 'Send Me The Toolkit',
@@ -18,7 +17,6 @@ const emit = defineEmits<{
   (e: 'submit', email: string): void
 }>()
 
-const { t } = useI18n()
 const isSubmitting = ref(false)
 const email = ref('')
 const error = ref('')
@@ -31,7 +29,7 @@ const isValidEmail = (value: string): boolean => {
   return emailRegex.test(value)
 }
 
-const handleSubmit = async (event: Event) => {
+const handleSubmit = async (_event: Event) => {
   error.value = ''
   
   if (!email.value.trim()) {

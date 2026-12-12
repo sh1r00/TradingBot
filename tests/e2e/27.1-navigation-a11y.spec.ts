@@ -34,7 +34,7 @@ test.describe('27.1 Navigation & Accessibility', () => {
     }
   })
 
-  test('should have proper page landmarks', async ({ page, navigateTo, assertLandmarks }) => {
+  test('should have proper page landmarks', async ({ page: _page, navigateTo, assertLandmarks }) => {
     await navigateTo('/')
     await assertLandmarks()
   })
@@ -129,8 +129,7 @@ test.describe('27.1 Navigation & Accessibility', () => {
     await navigateTo('/')
     
     const h1 = page.locator('h1')
-    const h2 = page.locator('h2')
-    
+      
     // At least one h1 should exist
     await expect(h1.first()).toBeAttached()
   })

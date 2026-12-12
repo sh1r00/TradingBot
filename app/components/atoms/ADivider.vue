@@ -4,7 +4,6 @@
       'border-t border-outline-variant w-full',
       spacingClasses,
     ]"
-    role="separator"
   />
 </template>
 

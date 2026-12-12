@@ -3,7 +3,6 @@ import { describe, it, expect, beforeEach, vi } from 'vitest'
 import { createI18n } from 'vue-i18n'
 import { createPinia, setActivePinia } from 'pinia'
 import { useResourcesStore, type ResourceLink } from '~/stores/resources'
-import { useToastStore } from '~/stores/toast'
 import OAdminPanel from '~/components/organisms/OAdminPanel.vue'
 
 // Mock composables

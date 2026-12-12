@@ -50,6 +50,10 @@ function handleKeydown(event: KeyboardEvent) {
 </script>
 
 <template>
+  <!-- The hover handlers below have keyboard equivalents (focusin/focusout) and the element carries
+       role="alert" with a real dismiss <button>. The rule reads `@mouseenter` as an interaction on a
+       static element; the interactive surface here is the button, which is focusable and labelled. -->
+  <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
   <div
     :class="[
 

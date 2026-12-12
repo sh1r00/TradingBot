@@ -1,4 +1,4 @@
-import { test as base, expect, type Page, type Locator } from '@playwright/test'
+import { test as base, expect, type Locator } from '@playwright/test'
 
 /**
  * Base test fixtures providing common utilities for E2E tests.
@@ -80,7 +80,7 @@ export const test = base.extend<TestFixtures>({
     await use(navigate)
   },
 
-  expectRole: async ({ page }, use) => {
+  expectRole: async ({ page: _page }, use) => {
     const checkRole = async (locator: Locator, role: string) => {
       await expect(locator).toHaveAttribute('role', role)
     }

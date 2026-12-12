@@ -315,7 +315,7 @@ test.describe('27.4 i18n Language Switching & PWA', () => {
     }
   })
 
-  test('should have proper CSP headers', async ({ page, navigateTo }) => {
+  test('should have proper CSP headers', async ({ page }) => {
     const response = await page.goto('/')
     
     if (response) {
@@ -329,7 +329,7 @@ test.describe('27.4 i18n Language Switching & PWA', () => {
     }
   })
 
-  test('should have X-Frame-Options header', async ({ page, navigateTo }) => {
+  test('should have X-Frame-Options header', async ({ page }) => {
     const response = await page.goto('/')
     
     if (response) {

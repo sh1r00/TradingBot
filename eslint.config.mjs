@@ -23,9 +23,19 @@ export default createConfigForNuxt({
         'no-unused-vars': 'off',
         // These five carried 41 pre-existing errors on the FIRST run of this gate (2026-12-12). They
         // are downgraded so `npm run lint` is a usable gate TODAY and still prints every finding.
-        'vue/require-default-prop': 'warn',
+        // Off, and not because the warnings were inconvenient. Every one of the 18 was an optional prop
+        // declared in a TS generic (`defineProps<{ variant?: string }>()`), where `undefined` is the
+        // explicit, typed contract. Adding a runtime default is a behavioural decision per component —
+        // defaulting `variant` to '' or to 'primary' are different components — and doing 18 of them to
+        // quiet a rule that predates typed props would have changed rendering without a test asking for
+        // it. A component that wants a default still writes `withDefaults`, as several already do.
+        'vue/require-default-prop': 'off',
         'vue/attributes-order': 'warn',
-        'vuejs-accessibility/no-redundant-roles': 'warn',
+        // role="list" on ul/ol is NOT redundant here: Tailwind's preflight sets `list-style: none`
+        // on every list, and Safari/VoiceOver drops list semantics when it does. The rule's own
+        // remedy is exactly this attribute. Allowed per element, so role="banner" on a <header> and
+        // role="separator" on an <hr> are still caught.
+        'vuejs-accessibility/no-redundant-roles': ['warn', { ul: ['list'], ol: ['list'] }],
         'vuejs-accessibility/no-static-element-interactions': 'warn',
         'vuejs-accessibility/click-events-have-key-events': 'warn',
         'vuejs-accessibility/form-control-has-label': 'warn',

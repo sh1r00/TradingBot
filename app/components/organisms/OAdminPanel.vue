@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, watch, nextTick } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useResourcesStore, type ResourceLink } from '~/stores/resources'
-import { useFormValidation, type ValidationRule, type FieldConfig } from '~/composables/useFormValidation'
+import { useFormValidation, type FieldConfig } from '~/composables/useFormValidation'
 import { useToast } from '~/composables/useToast'
 import AButton from '~/components/atoms/AButton.vue'
 import AIcon from '~/components/atoms/AIcon.vue'
@@ -11,7 +11,6 @@ import ATextarea from '~/components/atoms/ATextarea.vue'
 import ABadge from '~/components/atoms/ABadge.vue'
 import ASpinner from '~/components/atoms/ASpinner.vue'
 import ACard from '~/components/atoms/ACard.vue'
-import ADivider from '~/components/atoms/ADivider.vue'
 
 const resourcesStore = useResourcesStore()
 const toast = useToast()
@@ -158,7 +157,8 @@ const categoryFieldConfig: Record<string, FieldConfig> = {
   },
 }
 
-const { fields: categoryFields, validate: validateCategory } = useFormValidation(categoryFieldConfig)
+// The composable is still called (it validates on its own); only the unused destructuring went.
+useFormValidation(categoryFieldConfig)
 
 // Initialize resources on mount
 onMounted(() => {
@@ -368,7 +368,6 @@ function handleDrop(event: DragEvent, targetLink: ResourceLink, targetIndex: num
   if (!dragState.value.draggedId || dragState.value.dragStartIndex === null) return
 
   const draggedId = dragState.value.draggedId
-  const startindex = dragState.value.dragStartIndex
 
   // Find the dragged link
   const draggedIndex = resourcesStore.links.findIndex((l) => l.id === draggedId)
@@ -429,13 +428,6 @@ function getThumbnailUrl(link: ResourceLink): string {
   if (link.thumbnail) {
     return link.thumbnail
   }
-  // Default placeholder based on category
-  const colors: Record<string, string> = {
-    General: 'bg-blue-100 dark:bg-blue-900',
-    'Learning Resources': 'bg-green-100 dark:bg-green-900',
-    Tools: 'bg-purple-100 dark:bg-purple-900',
-  }
-  const categoryColor = colors[link.category] || 'bg-gray-100 dark:bg-gray-700'
   return `https://placehold.co/150x150/e5e7eb/6b7280?text=${encodeURIComponent(link.category)}`
 }
 </script>

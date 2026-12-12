@@ -176,7 +176,7 @@ test.describe('27.2 Admin CRUD Flow', () => {
     }
   })
 
-  test('should persist resources in localStorage', async ({ page, navigateTo, context }) => {
+  test('should persist resources in localStorage', async ({ page, navigateTo, context: _context }) => {
     // Add initial data via script
     await page.addInitScript(() => {
       const testResources = [
@@ -188,7 +188,6 @@ test.describe('27.2 Admin CRUD Flow', () => {
     await navigateTo('/admin')
     
     // Verify data is present
-    const resourcesText = await page.locator('body').textContent()
     const resourcesInStorage = await page.evaluate(() => {
       const data = localStorage.getItem('resources')
       return data ? JSON.parse(data) : null

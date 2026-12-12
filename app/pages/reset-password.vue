@@ -9,7 +9,6 @@ useSeoMeta({
 })
 
 const auth = useAuthStore()
-const router = useRouter()
 const localePath = useLocalePath()
 
 const newPassword = ref('')

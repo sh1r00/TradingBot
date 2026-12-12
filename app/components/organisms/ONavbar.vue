@@ -32,11 +32,6 @@ const availableLocales = computed(() =>
   locales.value.filter((l) => (typeof l === 'string' ? l : l.code) !== locale.value)
 )
 
-const currentLocaleName = computed(() => {
-  const current = locales.value.find((l) => (typeof l === 'string' ? l : l.code) === locale.value)
-  return current ? (typeof current === 'string' ? current : current.name) : ''
-})
-
 function toggleMenu() {
   isMenuOpen.value = !isMenuOpen.value
 }
@@ -62,10 +57,11 @@ watch(locale, () => {
 </script>
 
 <template>
+  <!-- role="banner" removed: a top-level <header> already maps to banner, and stating it again adds
+       nothing. (It would be needed if this header were nested inside a <section>.) -->
   <header
     class="sticky top-0 z-40 bg-surface border-b border-outline-variant transition-all duration-300"
     :class="isScrolled ? 'shadow-md' : ''"
-    role="banner"
   >
     <nav
       class="max-w-7xl mx-auto px-4 flex items-center justify-between transition-all duration-300"

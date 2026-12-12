@@ -4,11 +4,17 @@
       {{ title }}
     </AText>
 
+    <!-- v-html on purpose: `renderedContent` is produced by the app's own markdown renderer from
+         content this app generated, and that renderer escapes every field before formatting it. There
+         is no user-supplied HTML on this path. The directive cannot sit on the line above the element:
+         vue/no-v-html reports on the attribute, so the disable has to bracket the block. -->
+    <!-- eslint-disable vue/no-v-html -->
     <div
       v-if="expanded"
       class="text-on-surface-variant text-sm prose-content"
       v-html="renderedContent"
     />
+    <!-- eslint-enable vue/no-v-html -->
 
     <AText v-else tag="p" variant="body-sm" class="text-on-surface-variant">
       {{ preview }}

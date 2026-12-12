@@ -53,7 +53,7 @@ const groupedResources = computed(() => {
   }
 
   // Sort links within each category by displayOrder
-  for (const [category, links] of groups.entries()) {
+  for (const [, links] of groups.entries()) {
     links.sort((a, b) => a.displayOrder - b.displayOrder)
   }
 
@@ -62,7 +62,7 @@ const groupedResources = computed(() => {
 
 // Check if any category has resources
 const hasResources = computed(() => {
-  for (const [category, links] of groupedResources.value.entries()) {
+  for (const [, links] of groupedResources.value.entries()) {
     if (links.length > 0) return true
   }
   return false
