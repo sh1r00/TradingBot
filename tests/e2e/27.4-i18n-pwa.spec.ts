@@ -196,7 +196,11 @@ test.describe('27.4 i18n Language Switching & PWA', () => {
     }
   })
 
-  test('should have PWA icons in manifest', async ({ page }) => {
+  test('should have PWA icons in manifest', async ({ page, navigateTo }) => {
+    // navigateTo FIRST. A relative `fetch('/…')` needs a document to resolve against; without it the page is
+    // about:blank, the fetch throws into the catch below, and the test reports "no icons" for a manifest that
+    // ships three. Measured 2026-12-12 against a production build.
+    await navigateTo('/')
     const icons = await page.evaluate(async () => {
       try {
         const resp = await fetch('/manifest.webmanifest')
@@ -227,7 +231,9 @@ test.describe('27.4 i18n Language Switching & PWA', () => {
     expect(swRegistered).toBeTruthy()
   })
 
-  test('should have service worker file', async ({ page }) => {
+  test('should have service worker file', async ({ page, navigateTo }) => {
+    // Same about:blank fault as the manifest test: no navigateTo, so the relative fetch had no base URL.
+    await navigateTo('/')
     const swExists = await page.evaluate(async () => {
       try {
         const resp = await fetch('/sw.js')
@@ -243,19 +249,27 @@ test.describe('27.4 i18n Language Switching & PWA', () => {
   test('should cache assets for offline access', async ({ page, navigateTo }) => {
     await navigateTo('/')
     
-    // Check if service worker has cached the page
-    const hasCache = await page.evaluate(async () => {
-      if ('caches' in window) {
+    // The service worker registers on first load and only fills its caches once it ACTIVATES, so a single
+    // sample a few hundred ms in reports "no cache" for a working SW. Poll instead of sampling once.
+    let hasCache = false
+    for (let attempt = 0; attempt < 40 && !hasCache; attempt++) {
+      hasCache = await page.evaluate(async () => {
+        if (!('caches' in window)) return false
         const cacheNames = await caches.keys()
         return cacheNames.length > 0
+      })
+      if (!hasCache) {
+        if (attempt === 10) await page.reload()  // a reload hands the page to the freshly activated SW
+        await page.waitForTimeout(250)
       }
-      return false
-    })
+    }
     
     expect(hasCache).toBeTruthy()
   })
 
-  test('should have offline fallback page', async ({ page }) => {
+  test('should have offline fallback page', async ({ page, navigateTo }) => {
+    // Same about:blank fault: this fetch had no base URL, so it always reported the fallback missing.
+    await navigateTo('/')
     const offlinePageExists = await page.evaluate(async () => {
       try {
         const resp = await fetch('/offline.html')
