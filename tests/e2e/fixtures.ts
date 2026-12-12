@@ -26,6 +26,24 @@ export const test = base.extend<TestFixtures>({
     const navigate = async (path: string) => {
       await page.goto(path)
       await page.waitForLoadState('domcontentloaded')
+      // Wait for HYDRATION, not just markup. `domcontentloaded` fires while the server-rendered HTML is
+      // still inert, and a click landing in that window is swallowed — measured 2026-12-12, the language
+      // switcher's `aria-expanded` stayed "false" after a click that landed pre-hydration, which read as
+      // "the switcher is broken". Vue sets `__vue_app__` on `#__nuxt` when it mounts.
+      //
+      // Poll with `page.evaluate`, NOT `page.waitForFunction`: this app's CSP is
+      // `script-src 'self' 'unsafe-inline'`, and waitForFunction's predicate is injected in a way CSP
+      // rejects (`EvalError: Refused to evaluate a string as JavaScript`). evaluate goes through CDP and
+      // is unaffected. `data-v-app` is NOT a usable CSS signal — Vue does not set it on this root.
+      for (let attempt = 0; attempt < 100; attempt++) {
+        const hydrated = await page.evaluate(() => {
+          const el = document.querySelector('#__nuxt')
+          return !!el && '__vue_app__' in el
+        })
+        if (hydrated) return
+        await page.waitForTimeout(100)
+      }
+      throw new Error(`navigateTo: ${path} never hydrated (10s)`)
     }
     await use(navigate)
   },

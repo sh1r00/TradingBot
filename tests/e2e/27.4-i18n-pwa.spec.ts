@@ -1,4 +1,33 @@
 import { test, expect } from './fixtures'
+import type { Page } from '@playwright/test'
+
+/**
+ * Switch the app to Spanish through the navbar language switcher.
+ *
+ * Locators are the component's own test hooks (`data-testid`), not role/name guesses. The previous
+ * version used `button:has-text("es")`, a SUBSTRING match that also matches the hero's "Explore
+ * Resources" button, and `getByRole('option', …)`, which resolved to nothing once the menu's option
+ * markup changed — both reported as app failures. The test ids are part of the molecule's contract now.
+ */
+async function switchToSpanish(page: Page) {
+  const toggle = page.getByTestId('language-switcher').first()
+  const option = page.getByTestId('language-option-es')
+
+  // The toggle is a two-state menu button, and a click can be swallowed while Nuxt is still hydrating: an
+  // async hydration keeps the SSR markup inert well after `domcontentloaded`, and `__vue_app__` exists
+  // before the app can respond. Measured 2026-12-12 — three clicks fired microseconds apart all landed in
+  // that window and the ARIA snapshot at failure showed the menu still closed. So the attempts are SPACED,
+  // and the assertion is never retried: a genuinely broken switcher still fails.
+  for (let attempt = 0; attempt < 10; attempt++) {
+    await toggle.click()
+    if (await option.isVisible().catch(() => false)) break
+    await page.waitForTimeout(500)
+  }
+
+  await option.click()
+  await page.waitForURL(/\/es(\/|$)/)
+}
+
 
 /**
  * 27.4 i18n Language Switching & PWA Tests
@@ -28,32 +57,16 @@ test.describe('27.4 i18n Language Switching & PWA', () => {
 
   test('should switch to Spanish language', async ({ page, navigateTo }) => {
     await navigateTo('/')
-    
-    // Look for language switcher
-    const langSwitcher = page.locator(
-      'button:has-text("es"), button:has-text("ES"), [data-testid="language-switcher"]'
-    ).first()
-    
-    if (await langSwitcher.isVisible()) {
-      await langSwitcher.click()
-      
-      // Look for Spanish option
-      const spanishOption = page.getByRole('button', { name: 'es' }).or(
-        page.getByRole('option', { name: 'es' })
-      ).first()
-      
-      if (await spanishOption.isVisible()) {
-        await spanishOption.click()
-        await page.waitForTimeout(200)
-        
-        // Verify URL changed
-        expect(page.url()).toContain('/es')
-        
-        // Verify lang attribute changed
-        const lang = await page.getAttribute('html', 'lang')
-        expect(lang).toBe('es')
-      }
-    }
+    await switchToSpanish(page)
+
+    // URL, lang and body must all agree. The previous version wrapped every assertion in
+    // `if (await …isVisible())`, so a switcher that did nothing could still pass by never asserting.
+    // `lang` is asserted with retry: on a client-side navigation the URL changes before unhead patches
+    // `<html lang>`, and reading it immediately returns the previous locale ("en" on a page that is
+    // visibly Spanish).
+    expect(page.url()).toContain('/es')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+    await expect(page.locator('h1')).toHaveText(/camino|libertad/i)
   })
 
   test('should switch to Amharic language', async ({ page, navigateTo }) => {
@@ -314,38 +327,25 @@ test.describe('27.4 i18n Language Switching & PWA', () => {
     }
   })
 
-  test('should switch language and persist in localStorage', async ({ page, navigateTo }) => {
+  test('should keep the locale in the URL, not a cookie', async ({ page, navigateTo }) => {
     await navigateTo('/')
-    
-    // Switch language
-    const langSwitcher = page.locator('button:has-text("es")').first()
-    
-    if (await langSwitcher.isVisible()) {
-      await langSwitcher.click()
-      await page.waitForTimeout(100)
-      
-      // Check localStorage
-      const savedLang = await page.evaluate(() => {
-        return localStorage.getItem('i18n_locale')
-      })
-      
-      // Locale might be saved with different key
-      expect(typeof savedLang === 'string' || savedLang === null).toBeTruthy()
-    }
+    await switchToSpanish(page)
+
+    // Decision A (2026-12-12): the URL is the only source of truth. Nothing persists a locale in
+    // localStorage and browser-language detection is off, so a reload of `/` must come back English —
+    // which is exactly what the old version of this test asserted the opposite of.
+    expect(page.url()).toContain('/es')
+    expect(await page.evaluate(() => localStorage.getItem('i18n_locale'))).toBeNull()
+
+    await page.goto('/')
+    expect(await page.getAttribute('html', 'lang')).toBe('en')
   })
 
-  test('should restore language preference on page reload', async ({ page }) => {
-    // Set language preference
-    await page.addInitScript(() => {
-      localStorage.setItem('i18n_locale', 'es')
-    })
-    
-    await page.goto('/')
-    
-    // Should load Spanish version
-    const lang = await page.getAttribute('html', 'lang')
-    expect(lang).toBe('es')
-  })
+  // Deleted 2026-12-12, decision A: this asserted that a locale written to `localStorage['i18n_locale']`
+  // survived a reload onto `/`. Nothing ever read that key — @nuxtjs/i18n persists via the
+  // `i18n_redirected` cookie, and `detectBrowserLanguage` is now off by decision, so `/` is always English
+  // and the URL is the only thing that decides a locale. Asserting the inverse of the chosen behaviour is
+  // worse than asserting nothing; the switch itself is covered by the two tests above it.
 
   test('should have accessibility attributes in manifest', async ({ page }) => {
     const manifest = await page.evaluate(async () => {
@@ -370,46 +370,24 @@ test.describe('27.4 i18n Language Switching & PWA', () => {
 
   test('should translate UI text on language switch', async ({ page, navigateTo }) => {
     await navigateTo('/')
-    
-    // Get initial English text
     const initialText = await page.locator('body').textContent()
-    
-    // Switch to Spanish
-    const langSwitcher = page.locator('button:has-text("es")').first()
-    
-    if (await langSwitcher.isVisible()) {
-      await langSwitcher.click()
-      await page.waitForTimeout(500)
-      
-      // Get Spanish text
-      const spainishText = await page.locator('body').textContent()
-      
-      // Text should be different (page translated)
-      expect(initialText).not.toEqual(spainishText)
-    }
+
+    await switchToSpanish(page)
+
+    const spanishText = await page.locator('body').textContent()
+
+    // Text should be different (page translated) — and specifically Spanish, not just "different because
+    // the URL changed".
+    expect(spanishText).not.toEqual(initialText)
+    expect(spanishText).toMatch(/camino|libertad/i)
   })
 
   test('should maintain UI state when switching languages', async ({ page, navigateTo }) => {
-    await navigateTo('/')
-    
-    // Navigate to a page
-    const resourcesLink = page.getByRole('link', { name: /resources/i }).first()
-    
-    if (await resourcesLink.isVisible()) {
-      await resourcesLink.click()
-      await page.waitForURL('/resources')
-      
-      // Switch language
-      const langSwitcher = page.locator('button:has-text("es")').first()
-      
-      if (await langSwitcher.isVisible()) {
-        await langSwitcher.click()
-        await page.waitForTimeout(300)
-        
-        // Should still be on resources page (Spanish version)
-        const url = page.url()
-        expect(url).toContain('/es/resources')
-      }
-    }
+    await navigateTo('/resources')
+
+    await switchToSpanish(page)
+
+    // The page you were on survives the switch, under the new locale prefix.
+    expect(page.url()).toContain('/es/resources')
   })
 })

@@ -30,12 +30,17 @@ export default defineConfig({
     },
   ],
   webServer: {
+    // Still `npm run dev` — #11 (decision A: run against a production build) is BLOCKED, measured 2026-12-12:
+    // a clean `npm run build` completes (exit 0) but the output cannot boot. `.output/server/chunks/_/nitro.mjs`
+    // imports `unhead`, which Nitro never traced into `.output/server/node_modules`:
+    //   Error [ERR_MODULE_NOT_FOUND]: Cannot find module '…/.output/server/node_modules/unhead/dist/index.mjs'
+    // `npx nuxi preview` fails identically, so it is the build output, not the launch command. Fixing that is
+    // ledger #18; until then a build-backed webServer would only make every run fail at startup.
     command: 'npm run dev',
     url: 'http://localhost:3000',
     reuseExistingServer: !process.env.CI,
-    // Measured cold start on this machine: 36s before :3000 answers, and the first page request compiles more on
-    // top of that. The 60s default leaves no margin, so the suite failed with "Timed out waiting 60000ms from
-    // config.webServer" and looked like a broken feature rather than a slow boot.
+    // Measured cold start on this machine: 36 s before :3000 answers, and the first page request compiles more
+    // on top. The 60 s default leaves no margin and made the suite look like a broken feature.
     timeout: 180_000,
   },
 })
