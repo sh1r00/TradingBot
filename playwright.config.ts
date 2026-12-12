@@ -30,17 +30,21 @@ export default defineConfig({
     },
   ],
   webServer: {
-    // Still `npm run dev` — #11 (decision A: run against a production build) is BLOCKED, measured 2026-12-12:
-    // a clean `npm run build` completes (exit 0) but the output cannot boot. `.output/server/chunks/_/nitro.mjs`
-    // imports `unhead`, which Nitro never traced into `.output/server/node_modules`:
-    //   Error [ERR_MODULE_NOT_FOUND]: Cannot find module '…/.output/server/node_modules/unhead/dist/index.mjs'
-    // `npx nuxi preview` fails identically, so it is the build output, not the launch command. Fixing that is
-    // ledger #18; until then a build-backed webServer would only make every run fail at startup.
-    command: 'npm run dev',
+    // #11, decision A (2026-12-12): run the suite against a PRODUCTION build, not `npm run dev`.
+    //
+    // Measured. Against `npm run dev` the i18n/PWA spec could never pass: @vite-pwa/nuxt has no
+    // `devOptions`, so `/sw.js` and the web manifest exist only in a build, and cold routes spend the 30 s
+    // per-test budget compiling. Against `.output` the same pages answer in 60-100 ms.
+    //
+    // This took two fixes to become possible. #18: the output used to be unbootable — `unhead` was copied
+    // into `.output/server/node_modules` partially, and as the wrong major (root 3.1.1 while @unhead/vue
+    // needed 2.1.15, which `npm ls` reported as `invalid` on three edges). Declaring `unhead@2.1.15` at the
+    // root made Nitro copy the correct, complete package, and `node .output/server/index.mjs` now serves
+    // `/`, `/es`, `/am` and `/sw.js`.
+    command: 'npm run build && node .output/server/index.mjs',
     url: 'http://localhost:3000',
     reuseExistingServer: !process.env.CI,
-    // Measured cold start on this machine: 36 s before :3000 answers, and the first page request compiles more
-    // on top. The 60 s default leaves no margin and made the suite look like a broken feature.
-    timeout: 180_000,
+    // The build is ~2 min on this machine, then boot. This is the one cost of running against production.
+    timeout: 300_000,
   },
 })
