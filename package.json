@@ -30,7 +30,8 @@
     "test:e2e": "node scripts/pw.mjs test",
     "test:coverage": "vitest run --coverage",
     "test": "vitest run && node scripts/pw.mjs test",
-    "pw:install": "node scripts/pw.mjs install"
+    "pw:install": "node scripts/pw.mjs install",
+    "pw:smoke": "node scripts/pw-smoke.mjs"
   },
   "dependencies": {
     "@material/material-color-utilities": "0.3.0",
