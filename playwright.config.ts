@@ -42,6 +42,10 @@ export default defineConfig({
     // root made Nitro copy the correct, complete package, and `node .output/server/index.mjs` now serves
     // `/`, `/es`, `/am` and `/sw.js`.
     command: 'npm run build && node .output/server/index.mjs',
+    // Measured: without this the suite gets nuxt-security's `429 Too Many Requests` partway through, and the
+    // affected tests fail with a locator that never resolves because the page is the limiter's response.
+    // Scoped to the test server — production builds keep the limiter enabled.
+    env: { E2E_NO_RATE_LIMIT: '1' },
     url: 'http://localhost:3000',
     reuseExistingServer: !process.env.CI,
     // The build is ~2 min on this machine, then boot. This is the one cost of running against production.

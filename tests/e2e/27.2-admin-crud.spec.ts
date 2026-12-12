@@ -11,12 +11,14 @@ import { test, expect } from './fixtures'
  */
 
 test.describe('27.2 Admin CRUD Flow', () => {
-  test.beforeEach(async ({ page, context }) => {
-    // Optionally set admin flag in localStorage before each test
-    // (depends on how admin.vue implements auth)
-    await page.addInitScript(() => {
-      localStorage.setItem('admin_authenticated', 'true')
-    })
+  test.beforeEach(async ({ page }) => {
+    // The old version set `localStorage.admin_authenticated = 'true'` — an auth model this app never had.
+    // /admin reads a real session from `useAuthStore()` and renders one of four branches: auth-not-configured,
+    // sign-in prompt, not-an-admin, or the panel. No localStorage flag can reach the panel, which is why
+    // "display resource list" and "create new resource" could never pass. Nothing to seed: the gate is the
+    // contract these tests now assert. (Authenticated CRUD itself needs Supabase configured plus an admin
+    // account — ledger #22.)
+    await page.addInitScript(() => localStorage.removeItem('admin_authenticated'))
   })
 
   test('should access admin page', async ({ page, navigateTo }) => {
@@ -32,41 +34,31 @@ test.describe('27.2 Admin CRUD Flow', () => {
     })
   })
 
-  test('should display resource list', async ({ page, navigateTo }) => {
+  test('should gate the resource list behind a session', async ({ page, navigateTo }) => {
     await navigateTo('/admin')
-    
-    // Wait for page to load
-    await page.waitForLoadState('domcontentloaded')
-    
-    // Look for resource table or list
-    const resourceTable = page.locator('table, [data-testid="resource-list"]').first()
-    const resourceList = page.locator('ul[data-testid="resources"], li[data-testid*="resource"]')
-    
-    const hasResources = await resourceTable.isVisible().catch(() => false) ||
-                        (await resourceList.count()) > 0
-    
-    // At least some resources should display or form should be visible
-    expect(hasResources).toBeTruthy()
+
+    // Without a session /admin must not render the CRUD UI at all — it shows the not-configured notice or a
+    // Sign In link. Asserting the absence is the point: this is the security posture, and the old version of
+    // this test failed because it expected a table that is deliberately unreachable.
+    await expect(page.locator('table, [data-testid="resource-list"]')).toHaveCount(0)
+
+    const signIn = page.getByRole('link', { name: /sign in/i })
+    const notConfigured = page.getByText(/not configured/i)
+    await expect(signIn.or(notConfigured).first()).toBeVisible()
   })
 
-  test('should create new resource', async ({ page, navigateTo }) => {
+  test('should not expose resource creation without a session', async ({ page, navigateTo }) => {
     await navigateTo('/admin')
-    
-    // Look for create/add button
-    const createButton = page.getByRole('button', { name: /add|create|new/i }).first()
-    
-    if (await createButton.isVisible()) {
-      await createButton.click()
-      
-      // Verify form appears
-      const form = page.locator('form, [role="form"]').first()
-      await expect(form).toBeVisible({ timeout: 1000 })
-    } else {
-      // Assume form is always visible
-      const form = page.locator('form, [role="form"]').first()
-      await expect(form).toBeAttached()
-    }
+
+    // No create button and no form until there is an authenticated admin.
+    await expect(page.getByRole('button', { name: /add|create|new/i })).toHaveCount(0)
+    await expect(page.locator('form, [role="form"]')).toHaveCount(0)
   })
+
+  // Deleted 2026-12-12 (#19): this test ended with `// Assume form is always visible` and asserted a form was
+  // attached on an unauthenticated /admin. It never is — the panel is behind the sign-in gate — so the test
+  // could not pass for any correct build. Its intent is now covered by "should not expose resource creation
+  // without a session" above; the authenticated create flow needs credentials (ledger #22).
 
   test('should fill resource form with valid data', async ({ page, navigateTo }) => {
     await navigateTo('/admin')

@@ -218,6 +218,14 @@ export default defineNuxtConfig({
   },
 
   security: {
+    // `rateLimiter: false`, NOT `{ enabled: false }`. This build registers the limiter middleware
+    // unconditionally and gates it per request on `rules.enabled && rules.rateLimiter`; `{ enabled: false }`
+    // is a truthy object, so the limiter kept running and never read the inner flag. Measured after the first
+    // attempt: 151 requests answered 200 and the next 49 answered 429 — exactly its default
+    // `tokensPerInterval: 150` — which is what made three i18n tests fail with `language-switcher` missing
+    // from the DOM: the page was nuxt-security's 429, not the app. `false` makes that gate falsy.
+    // Playwright's webServer sets E2E_NO_RATE_LIMIT=1 for the test build; production keeps the limiter.
+    rateLimiter: process.env.E2E_NO_RATE_LIMIT ? (false as never) : {},
     ssg: {
       hashScripts: false,
     },

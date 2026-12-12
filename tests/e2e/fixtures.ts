@@ -7,6 +7,8 @@ import { test as base, expect, type Page, type Locator } from '@playwright/test'
  */
 
 interface TestFixtures {
+  /** Auto teardown: no test uses this, it only exists to run cleanup after every test. */
+  _swTeardown: undefined
   /** Navigate to a page and wait for it to be ready */
   navigateTo: (path: string) => Promise<void>
   /** Assert that an element has the expected accessible role */
@@ -22,6 +24,36 @@ interface TestFixtures {
 }
 
 export const test = base.extend<TestFixtures>({
+  /**
+   * Teardown that runs after EVERY test: unregister service workers and drop their caches.
+   *
+   * #20, decision A. The app registers a Workbox SW on every page load (`registerType: 'autoUpdate'`), and a
+   * registered worker keeps answering navigations from its precache for the rest of the context's life. The
+   * measured symptom was ugly: 27.4-i18n-pwa passes 22/22 when run alone, but in a full-suite run the three
+   * tests AFTER the SW-registration test failed with `waiting for getByTestId('language-switcher')` — the app
+   * never rendered, because the worker served something other than the page under test. A spec-file pass is
+   * not evidence about the suite; this makes both true.
+   */
+  _swTeardown: [
+    async ({ page }, use) => {
+      await use(undefined)
+      // Best-effort: the page may already be closed or navigating, and a teardown must never fail a test.
+      await page
+        .evaluate(async () => {
+          if ('serviceWorker' in navigator) {
+            const registrations = await navigator.serviceWorker.getRegistrations()
+            await Promise.all(registrations.map((r) => r.unregister()))
+          }
+          if ('caches' in window) {
+            const keys = await caches.keys()
+            await Promise.all(keys.map((key) => caches.delete(key)))
+          }
+        })
+        .catch(() => {})
+    },
+    { auto: true },
+  ],
+
   navigateTo: async ({ page }, use) => {
     const navigate = async (path: string) => {
       await page.goto(path)
