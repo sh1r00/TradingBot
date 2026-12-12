@@ -31,10 +31,17 @@ onMounted(() => {
   engagementStore.markVisit()
 })
 
-// Focus management on route change
+// Focus management on route change.
+//
+// `immediate: true` runs this during SSR setup, where `document` does not exist — every server render threw
+// `TypeError: Cannot read properties of undefined (reading 'getElementById')` (measured: 191 in one e2e run,
+// on every page, since this layout wraps them all). The thrown error aborted the render task, which is what
+// left `/admin` and `/` "never hydrated" under firefox and webkit. Guard the callback, not the watch: the
+// route change still moves focus on the client.
 const cleanupRouteWatch = watch(
   () => route.fullPath,
   () => {
+    if (typeof document === 'undefined') return
     nextTick(() => {
       const mainContent = document.getElementById('main-content')
       if (mainContent) {

@@ -587,28 +587,34 @@ function getThumbnailUrl(link: ResourceLink): string {
   <div
     v-if="isCreateModalOpen || isEditModalOpen"
     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm transition-opacity"
+    role="presentation"
     @click.self="isCreateModalOpen ? closeCreateModal() : closeEditModal()"
-  >
+    >
+    <!-- role="dialog" with a keyboard handler IS interactive, but the rule only knows a fixed
+         list of interactive roles. Escape-to-close is the affordance the modal was missing, so
+         the handler stays and the false positive is silenced here rather than removed. -->
+    <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
     <div
       class="w-full max-w-lg bg-surface rounded-xl shadow-xl overflow-hidden transition-all"
       role="dialog"
       :aria-modal="true"
       :aria-labelledby="isCreateModalOpen ? 'create-modal-title' : 'edit-modal-title'"
+      @keydown.esc="isCreateModalOpen ? closeCreateModal() : closeEditModal()"
     >
       <!-- Header -->
       <div class="flex items-center justify-between px-6 py-4 border-b border-outline-variant">
         <AText
+          :id="isCreateModalOpen ? 'create-modal-title' : 'edit-modal-title'"
           tag="h2"
           variant="title-lg"
-          :id="isCreateModalOpen ? 'create-modal-title' : 'edit-modal-title'"
           class="text-on-surface"
         >
           {{ isCreateModalOpen ? $t('admin.createLink') : $t('admin.editLink') }}
         </AText>
         <button
           class="p-2 rounded-full hover:bg-outline-variant transition-colors"
-          @click="isCreateModalOpen ? closeCreateModal() : closeEditModal()"
           :aria-label="$t('common.close')"
+          @click="isCreateModalOpen ? closeCreateModal() : closeEditModal()"
         >
           <AIcon name="close" />
         </button>
@@ -854,23 +860,29 @@ function getThumbnailUrl(link: ResourceLink): string {
   <div
     v-if="isDeleteModalOpen"
     class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm transition-opacity"
+    role="presentation"
     @click.self="closeDeleteModal()"
-  >
+    >
+    <!-- role="dialog" with a keyboard handler IS interactive, but the rule only knows a fixed
+         list of interactive roles. Escape-to-close is the affordance the modal was missing, so
+         the handler stays and the false positive is silenced here rather than removed. -->
+    <!-- eslint-disable-next-line vuejs-accessibility/no-static-element-interactions -->
     <div
       class="w-full max-w-md bg-surface rounded-xl shadow-xl overflow-hidden transition-all"
       role="dialog"
       aria-modal="true"
       aria-labelledby="delete-modal-title"
+      @keydown.esc="closeDeleteModal()"
     >
       <!-- Header -->
       <div class="flex items-center justify-between px-6 py-4 border-b border-outline-variant">
-        <AText tag="h2" variant="title-lg" id="delete-modal-title" class="text-on-surface">
+        <AText id="delete-modal-title" tag="h2" variant="title-lg" class="text-on-surface">
           {{ $t('admin.deleteLink') }}
         </AText>
         <button
           class="p-2 rounded-full hover:bg-outline-variant transition-colors"
-          @click="closeDeleteModal()"
           :aria-label="$t('common.close')"
+          @click="closeDeleteModal()"
         >
           <AIcon name="close" />
         </button>

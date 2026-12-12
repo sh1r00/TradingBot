@@ -81,7 +81,7 @@ const handleEmailChange = (event: Event) => {
     </div>
 
     <!-- Form -->
-    <form @submit.prevent="handleSubmit" class="space-y-4">
+    <form class="space-y-4" @submit.prevent="handleSubmit">
       <!-- Email Input -->
       <div class="space-y-2">
         <label for="lead-email" class="block text-sm font-medium text-on-surface">

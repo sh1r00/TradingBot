@@ -93,8 +93,8 @@ function handleGetAccess(tool: Tool) {
           </button>
 
           <div
-            :id="`tool-content-${tool.id}`"
             v-show="expandedTool === tool.id"
+            :id="`tool-content-${tool.id}`"
             class="px-5 pb-5"
           >
             <p class="text-on-surface-variant mb-4">{{ tool.description }}</p>

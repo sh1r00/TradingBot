@@ -50,8 +50,8 @@ function toggle(id: string) {
           </button>
 
           <div
-            :id="`preview-content-${item.id}`"
             v-show="expandedId === item.id"
+            :id="`preview-content-${item.id}`"
             class="px-5 pb-5"
           >
             <MContentPreview

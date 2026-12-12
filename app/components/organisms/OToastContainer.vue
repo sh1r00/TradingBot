@@ -17,8 +17,8 @@ const toastStore = useToastStore()
     >
       <MToastItem
         v-for="toast in toastStore.toasts"
-        :key="toast.id"
         :id="toast.id"
+        :key="toast.id"
         :type="toast.type"
         :message="toast.message"
         :action="toast.action"

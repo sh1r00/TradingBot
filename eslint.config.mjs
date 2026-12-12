@@ -16,27 +16,32 @@ export default createConfigForNuxt({
     eslintConfigPrettier,
     {
       rules: {
-        'no-unused-vars': 'warn',
         '@typescript-eslint/no-unused-vars': 'warn',
-        // These six carried 41 pre-existing errors on the FIRST run of this gate (2026-12-12): 18
-        // vue/require-default-prop, 13 vuejs-accessibility/label-has-for, 12 no-redundant-roles,
-        // 8 vue/attributes-order, 3 no-static-element-interactions, 2 click-events-have-key-events.
-        // They are downgraded to warnings so `npm run lint` is a usable gate TODAY and still prints every
-        // finding; the accessibility half is a real defect and is tracked as ledger item #21, not as a
-        // reason for the gate to be permanently red.
+        // The core rule duplicated every TypeScript finding on the same line — 44 of the 134 warnings
+        // were the other half's echo ('vi' defined but never used, reported twice by two rules). The
+        // TypeScript version covers the same ground with type information, so the core rule is off.
+        'no-unused-vars': 'off',
+        // These five carried 41 pre-existing errors on the FIRST run of this gate (2026-12-12). They
+        // are downgraded so `npm run lint` is a usable gate TODAY and still prints every finding.
         'vue/require-default-prop': 'warn',
         'vue/attributes-order': 'warn',
-        'vuejs-accessibility/label-has-for': 'warn',
         'vuejs-accessibility/no-redundant-roles': 'warn',
         'vuejs-accessibility/no-static-element-interactions': 'warn',
         'vuejs-accessibility/click-events-have-key-events': 'warn',
-        // One more of the same family (MFileUpload's file input). Tracked with the rest as #21.
         'vuejs-accessibility/form-control-has-label': 'warn',
+        // Downgraded AND configured, because the default was wrong for this codebase. The rule's
+        // default is `required: { every: ['nesting','id'] }`, which demands that a label BOTH nest
+        // its control and carry `for` — but either technique is complete, valid HTML. All fourteen
+        // findings were labels with a correct for/id pair (`for="hours-per-week"` next to
+        // `<input id="hours-per-week">`), i.e. fourteen false positives that read as fourteen real
+        // defects and briefly had this item scoped as a rewrite of nine files. `some` is the
+        // documented option for "either is fine"; a label with neither is still caught.
+        'vuejs-accessibility/label-has-for': ['warn', { required: { some: ['nesting', 'id'] } }],
       },
     },
     {
-      // Tests build arbitrary shapes to mock the app; `any` and dynamic deletes are the tools for that, not
-      // defects. Kept off here so the gate stays meaningful for app code.
+      // Tests build arbitrary shapes to mock the app; `any` and dynamic deletes are the tools for that,
+      // not defects. Kept off here so the gate stays meaningful for app code.
       files: ['tests/**'],
       rules: {
         '@typescript-eslint/no-explicit-any': 'off',
