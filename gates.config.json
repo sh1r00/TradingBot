@@ -1,0 +1,145 @@
+{
+  "sourceDirs": [
+    "app",
+    "shared"
+  ],
+  "localesDir": "i18n/locales",
+  "baseLocale": "en",
+  "links": {
+    "registry": "",
+    "localePrefixes": [
+      "es",
+      "am"
+    ],
+    "exemptPrefixes": [
+      "/api",
+      "/_nuxt",
+      "/brand",
+      "/icons",
+      "/og",
+      "/fonts",
+      "/widget",
+      "/go"
+    ],
+    "exemptExtensions": "png|jpe?g|svg|webp|ico|txt|xml|json|pdf|webmanifest|css|js|mjs",
+    "retired": {}
+  },
+  "secrets": {
+    "names": [],
+    "clientPaths": [
+      "app/",
+      "shared/",
+      "public/",
+      "i18n/"
+    ],
+    "allowPaths": [
+      "scripts/",
+      "docs/",
+      "tests/",
+      ".env.example",
+      "README.md",
+      "AGENTS.md",
+      "agents.md"
+    ]
+  },
+  "density": {
+    "builtDir": ".output/public",
+    "pages": [
+      "/"
+    ],
+    "budgets": {
+      "default": {
+        "words": 1800,
+        "links": 90,
+        "buttons": 24,
+        "h1": 1,
+        "h2": 22
+      }
+    }
+  },
+  "og": {
+    "builtDir": ".output/public",
+    "cardsDir": "og",
+    "fallback": "og-default.png",
+    "exempt": [],
+    "localePrefixes": [
+      "es",
+      "am"
+    ]
+  },
+  "share": {
+    "pagesDir": "app/pages",
+    "marker": "<MShareableCard",
+    "exempt": {
+      "admin": "operator console, never shared",
+      "forgot-password": "auth utility page — sharing it helps nobody",
+      "login": "auth utility page — sharing it helps nobody",
+      "reset-password": "auth utility page — sharing it helps nobody",
+      "signup": "auth utility page — sharing it helps nobody",
+      "/": "dashboard home — personal data, not a forwardable page",
+      "resources": "reference list — nothing to forward (gap: add a share control if it becomes a destination)"
+    }
+  },
+  "surface": {
+    "registry": "",
+    "key": "site",
+    "routeDirs": [
+      "server/routes",
+      "server/api"
+    ],
+    "whyMin": 20
+  },
+  "sitemap": {
+    "builtDir": ".output/public",
+    "sitemap": "sitemap.xml",
+    "exempt": {},
+    "localePrefixes": [],
+    "dynamic": true
+  },
+  "contrast": {
+    "tokensFile": "app/assets/css/tokens.css",
+    "pairs": []
+  },
+  "bundle": {
+    "builtDir": ".output/public",
+    "assetsDir": "_nuxt",
+    "maxJsKb": 1500,
+    "maxCssKb": 150
+  },
+  "tiers": {
+    "dirs": {
+      "atoms": "app/components/atoms",
+      "molecules": "app/components/molecules",
+      "organisms": "app/components/organisms"
+    },
+    "prefixes": {
+      "atoms": [
+        "A"
+      ],
+      "molecules": [
+        "M"
+      ],
+      "organisms": [
+        "O"
+      ]
+    },
+    "forbidImportsUp": true
+  },
+  "crawl": {
+    "baseUrl": "",
+    "paths": [
+      "/"
+    ],
+    "sitemap": "sitemap.xml",
+    "robots": true,
+    "requiredHeaders": {},
+    "timeoutMs": 15000
+  },
+  "parity": {
+    "builtDir": ".output/public",
+    "baseUrl": "",
+    "limit": 40,
+    "timeoutMs": 15000,
+    "ignore": []
+  }
+}
