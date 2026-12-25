@@ -97,8 +97,58 @@
     "dynamic": true
   },
   "contrast": {
-    "tokensFile": "app/assets/css/tokens.css",
-    "pairs": []
+    "tokensFile": "app/assets/css/material-tokens.css",
+    "tokenPrefix": "--md-sys-color-",
+    "pairs": [
+      [
+        "on-surface",
+        "surface",
+        4.5,
+        "body text"
+      ],
+      [
+        "on-surface-variant",
+        "surface",
+        4.5,
+        "secondary text"
+      ],
+      [
+        "on-primary",
+        "primary",
+        4.5,
+        "primary button label"
+      ],
+      [
+        "on-secondary",
+        "secondary",
+        4.5,
+        "secondary label"
+      ],
+      [
+        "on-tertiary",
+        "tertiary",
+        4.5,
+        "tertiary label"
+      ],
+      [
+        "on-error",
+        "error",
+        4.5,
+        "error label"
+      ],
+      [
+        "on-primary-container",
+        "primary-container",
+        4.5,
+        "primary chip"
+      ],
+      [
+        "on-error-container",
+        "error-container",
+        4.5,
+        "error panel"
+      ]
+    ]
   },
   "bundle": {
     "builtDir": ".output/public",
@@ -126,11 +176,11 @@
     "forbidImportsUp": true
   },
   "crawl": {
-    "baseUrl": "",
+    "baseUrl": "https://trading-bot-dxt.pages.dev",
     "paths": [
       "/"
     ],
-    "sitemap": "sitemap.xml",
+    "sitemap": "sitemap_index.xml",
     "robots": true,
     "requiredHeaders": {},
     "timeoutMs": 15000
